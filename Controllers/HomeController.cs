@@ -1,21 +1,41 @@
 using HospitalManagementSystem.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using HospitalManagementSystem.Services;
+using HospitalManagementSystem.Models.ViewModels;
 
 namespace HospitalManagementSystem.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly PatientService _patientService;
+        private readonly DoctorService _doctorService;
+        private readonly AppointmentService _appointmentService;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(
+            ILogger<HomeController> logger,
+            PatientService patientService,
+            DoctorService doctorService,
+            AppointmentService appointmentService)
         {
             _logger = logger;
+            _patientService = patientService;
+            _doctorService = doctorService;
+            _appointmentService = appointmentService;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var model = new DashboardViewModel
+            {
+                TotalPatients = await _patientService.GetPatientCountAsync(),
+                TotalDoctors = await _doctorService.GetDoctorCountAsync(),
+                TotalAppointments = await _appointmentService.GetAppointmentCountAsync(),
+                UpcomingAppointments = await _appointmentService.GetUpcomingAppointmentsAsync()
+            };
+
+            return View(model);
         }
 
         public IActionResult Privacy()
